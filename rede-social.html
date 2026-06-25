@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Social - Simulação MQTRS</title>
+  <link rel="stylesheet" href="content.css">
+  <link rel="stylesheet" href="rede-social.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">CS</div>
+          <div>
+            <h1>Campus Social</h1>
+            <span>Rede social simulada para testar o MQTRS Guard</span>
+          </div>
+        </div>
+        <div class="status-cluster">
+          <a class="top-action" href="../portal.html">Portal</a>
+          <span class="status-pill" id="extensionStatus">Verificando extensão</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar" aria-label="Perfil e assuntos">
+        <section class="panel">
+          <div class="profile">
+            <div class="avatar">DN</div>
+            <div>
+              <strong>Davi Noronha</strong>
+              <span>@davi.tcc</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 class="panel-title">Assuntos do campus</h2>
+          <ul class="topic-list">
+            <li><span>IA responsável</span><strong>42</strong></li>
+            <li><span>Educação digital</span><strong>31</strong></li>
+            <li><span>Moderação online</span><strong>18</strong></li>
+            <li><span>Cidadania na rede</span><strong>14</strong></li>
+          </ul>
+        </section>
+      </aside>
+
+      <section aria-label="Feed social">
+        <form class="composer" id="postForm">
+          <textarea id="postText" placeholder="Compartilhe uma ideia com o campus."></textarea>
+          <div class="composer-actions">
+            <span class="hint">A extensão avalia o texto antes de publicar.</span>
+            <button class="primary" type="submit">Publicar</button>
+          </div>
+        </form>
+        <div class="feed" id="feedList"></div>
+      </section>
+
+      <aside class="chat" aria-label="Mensagens diretas">
+        <div class="chat-head">
+          <div>
+            <strong id="chatTitle">Mensagens</strong>
+            <span class="hint" id="chatSubtitle">Converse com usuários simulados</span>
+          </div>
+          <div class="chat-tools">
+            <button id="chatScrollTop" type="button" aria-label="Ir para o início da conversa">↑</button>
+            <button id="chatScrollBottom" type="button" aria-label="Ir para o fim da conversa">↓</button>
+          </div>
+        </div>
+        <div class="bot-list" id="botList"></div>
+        <div class="messages" id="chatMessages"></div>
+        <form class="chat-form" id="chatForm">
+          <input class="chat-input" id="chatInput" autocomplete="off" placeholder="Enviar mensagem">
+          <button class="primary" type="submit">Enviar</button>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-head">
+        <h2 id="confirmTitle">Mensagem suspeita detectada</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmReason"></p>
+        <div class="quote" id="confirmText"></div>
+        <p class="hint" id="confirmSuggestion"></p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelSend">Cancelar</button>
+        <button type="button" id="rewriteSend">Usar reescrita</button>
+        <button class="danger" type="button" id="confirmSend">Enviar mesmo assim</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="mqtrs-engine.js"></script>
+  <script src="rede-social.js"></script>
+</body>
+</html>

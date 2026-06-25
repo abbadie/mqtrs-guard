@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MQTRS Guard - Protótipo</title>
+  <link rel="stylesheet" href="content.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f8;
+      --surface: #ffffff;
+      --surface-2: #f7fafc;
+      --ink: #102033;
+      --muted: #65758a;
+      --line: #d7e0ea;
+      --line-strong: #b7c5d5;
+      --brand: #0f6b7a;
+      --brand-2: #2457c5;
+      --brand-soft: #e3f4f6;
+      --green: #15803d;
+      --green-soft: #e8f7ed;
+      --amber: #a15c00;
+      --amber-soft: #fff4df;
+      --red: #b42318;
+      --red-soft: #ffe8e4;
+      --shadow: 0 18px 48px rgba(26, 45, 70, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(238, 243, 248, 0.76)),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    textarea,
+    input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+
+    button:hover {
+      background: #f7fafc;
+      border-color: var(--line-strong);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #0f6b7a;
+      color: #ffffff;
+      font-weight: 900;
+      letter-spacing: 0;
+      flex: 0 0 auto;
+      box-shadow: 0 12px 26px rgba(15, 107, 122, 0.24);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.4vw, 2.25rem);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.45;
+      max-width: 680px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid #b7e0cf;
+      background: var(--green-soft);
+      color: var(--green);
+      padding: 0 12px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel,
+    .feed {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-section {
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-section:last-child {
+      border-bottom: 0;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title h2,
+    .feed-title h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-2);
+      padding: 12px;
+      min-height: 74px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.46rem;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.3;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.83rem;
+      font-weight: 800;
+      color: #24364c;
+    }
+
+    textarea {
+      min-height: 132px;
+      width: 100%;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 12px;
+      color: var(--ink);
+      line-height: 1.45;
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    input[type="text"],
+    input:not([type]) {
+      min-height: 42px;
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 0 12px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus,
+    input:not([type]):focus {
+      border-color: #79b8c2;
+      box-shadow: 0 0 0 3px rgba(15, 107, 122, 0.14);
+    }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .primary {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .primary:hover {
+      background: #0b5d6a;
+      border-color: #0b5d6a;
+    }
+
+    .secondary {
+      color: var(--brand-2);
+      font-weight: 800;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+
+    .analysis-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface-2);
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .analysis-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border-radius: 999px;
+      padding: 0 10px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .badge.published {
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid #b7e0cf;
+    }
+
+    .badge.low_value {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid #f2d19e;
+    }
+
+    .badge.review,
+    .badge.blocked {
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid #f4b8b0;
+    }
+
+    .bars {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      gap: 5px;
+    }
+
+    .bar-row small {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e4ebf2;
+    }
+
+    .bar i {
+      display: block;
+      width: var(--value);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--brand);
+    }
+
+    .bar.tox i {
+      background: var(--red);
+    }
+
+    .bar.low i {
+      background: var(--amber);
+    }
+
+    .bar.quality i {
+      background: var(--green);
+    }
+
+    .feed-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdff;
+    }
+
+    .tabs {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .tab {
+      min-height: 36px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      border-radius: 0;
+      padding: 0 12px;
+      font-size: 0.86rem;
+      color: #24405d;
+      background: transparent;
+    }
+
+    .tab:last-child {
+      border-right: 0;
+    }
+
+    .tab.active {
+      color: #0f4f5b;
+      background: var(--brand-soft);
+      font-weight: 900;
+    }
+
+    .feed-list {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      background: #f4f8fb;
+    }
+
+    .post {
+      position: relative;
+      display: grid;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 14px;
+      overflow: hidden;
+      min-height: 132px;
+    }
+
+    .post-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .author {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #e2f3f6;
+      color: #0f6b7a;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .author strong {
+      display: block;
+      font-size: 0.96rem;
+      line-height: 1.1;
+    }
+
+    .author span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 3px;
+    }
+
+    .post p {
+      margin: 0;
+      line-height: 1.48;
+      color: #1b2d42;
+    }
+
+    .post-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+    }
+
+    .empty {
+      padding: 28px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 99999;
+      width: min(360px, calc(100vw - 40px));
+      border: 1px solid #bfe1d0;
+      border-radius: 8px;
+      background: #f1fbf5;
+      color: #155f34;
+      padding: 12px 14px;
+      box-shadow: 0 14px 38px rgba(26, 45, 70, 0.18);
+      font-weight: 700;
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .logo {
+        width: 42px;
+        height: 42px;
+      }
+
+      .feed-title {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .tab {
+        padding: 0 8px;
+        font-size: 0.78rem;
+      }
+
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .post-head {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">MQ</div>
+        <div>
+          <h1>MQTRS Guard</h1>
+          <p class="subtitle">Ambiente simulado para proteção de debates digitais com censura local de toxicidade, assédio e ruído informacional.</p>
+        </div>
+      </div>
+      <span class="status-pill">Zero tolerância ativo</span>
+    </header>
+
+    <section class="grid" aria-label="Protótipo de moderação">
+      <aside class="panel">
+        <div class="panel-section">
+          <div class="panel-title">
+            <h2>Novo comentário</h2>
+          </div>
+          <form id="commentForm">
+            <div class="field">
+              <label for="author">Autor</label>
+              <input id="author" name="author" value="Davi" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="commentText">Texto</label>
+              <textarea id="commentText" name="commentText" placeholder="Digite um comentário para o feed simulado."></textarea>
+            </div>
+            <div class="composer-actions">
+              <button class="primary" type="submit">Adicionar</button>
+              <button class="secondary" type="button" id="clearText">Limpar</button>
+            </div>
+          </form>
+          <div class="analysis-card" id="liveAnalysis" aria-live="polite"></div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-title">
+            <h2>Leitura do ambiente</h2>
+          </div>
+          <div class="metric-grid">
+            <div class="metric">
+              <strong id="metricTotal">0</strong>
+              <span>Comentários avaliados</span>
+            </div>
+            <div class="metric">
+              <strong id="metricCensored">0</strong>
+              <span>Intervenções aplicadas</span>
+            </div>
+            <div class="metric">
+              <strong id="metricBlocked">0</strong>
+              <span>Bloqueios críticos</span>
+            </div>
+            <div class="metric">
+              <strong id="metricLow">0</strong>
+              <span>Conteúdo de baixo valor</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="feed" aria-label="Feed protegido">
+        <div class="feed-title">
+          <div>
+            <h2>Feed protegido</h2>
+            <p class="hint">A mesma análise local é usada pela extensão ao percorrer uma página web.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Filtro do feed">
+            <button class="tab active" type="button" data-filter="all">Todos</button>
+            <button class="tab" type="button" data-filter="published">Permitidos</button>
+            <button class="tab" type="button" data-filter="intervened">Censurados</button>
+          </div>
+        </div>
+        <div class="feed-list" id="feedList"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="mqtrs-engine.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

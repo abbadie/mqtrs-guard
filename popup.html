@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MQTRS Guard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f8fb;
+      --surface: #ffffff;
+      --ink: #142033;
+      --muted: #667085;
+      --line: #d7e0ea;
+      --brand: #0f6b7a;
+      --brand-soft: #e3f4f6;
+      --red: #b42318;
+      --green: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 366px;
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .wrap {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.1;
+    }
+
+    .sub {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .pill {
+      border: 1px solid #b7e0cf;
+      border-radius: 999px;
+      background: #e8f7ed;
+      color: var(--green);
+      padding: 6px 9px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .pill.strict {
+      border-color: #f4b8b0;
+      background: #ffe8e4;
+      color: var(--red);
+    }
+
+    .pill.locked {
+      border-color: #d7c59a;
+      background: #fff7dd;
+      color: #8a5a00;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 12px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-button {
+      min-height: 82px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .mode-button strong,
+    .switch span {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+
+    .mode-button small,
+    .switch small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.32;
+      margin-top: 5px;
+    }
+
+    .mode-button.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .mode-button.active[data-mode="strict"] {
+      border-color: #f4b8b0;
+      background: #ffe8e4;
+      color: var(--red);
+    }
+
+    .switch {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .switch:last-child {
+      border-bottom: 0;
+    }
+
+    input[type="checkbox"] {
+      width: 42px;
+      height: 24px;
+      appearance: none;
+      border: 1px solid #c4d0dd;
+      border-radius: 999px;
+      background: #e5ebf1;
+      position: relative;
+      flex: 0 0 auto;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    input[type="checkbox"]::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(16, 32, 51, 0.22);
+      transition: transform 150ms ease;
+    }
+
+    input[type="checkbox"]:checked {
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    input[type="checkbox"]:checked::after {
+      transform: translateX(18px);
+    }
+
+    button:disabled,
+    input:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: #25364b;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    label output {
+      color: var(--brand);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+    }
+
+    .parental-card {
+      display: grid;
+      gap: 11px;
+    }
+
+    .parental-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .parental-head strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .parental-head small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.32;
+    }
+
+    .parental-status {
+      border: 1px solid #d0dbe7;
+      border-radius: 999px;
+      background: #f3f7fb;
+      color: #43546a;
+      padding: 5px 8px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .parental-status.locked {
+      border-color: #d7c59a;
+      background: #fff7dd;
+      color: #8a5a00;
+    }
+
+    .parental-status.ready {
+      border-color: #b7e0cf;
+      background: #e8f7ed;
+      color: var(--green);
+    }
+
+    .parental-form {
+      display: grid;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 10px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .parental-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f8fbfd;
+      padding: 9px;
+      min-height: 62px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.28rem;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      line-height: 1.25;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    button.primary {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    #status {
+      min-height: 18px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">MQ</div>
+        <div>
+          <h1>MQTRS Guard</h1>
+          <p class="sub">Proteção local da página atual</p>
+        </div>
+      </div>
+      <span class="pill" id="modePill">Moderada</span>
+    </header>
+
+    <section class="card" aria-label="Nível de segurança">
+      <div class="mode-grid">
+        <button class="mode-button" type="button" data-mode="moderate">
+          <strong>Moderada</strong>
+          <small>Confirma envio suspeito e permite revelar conteúdo censurado.</small>
+        </button>
+        <button class="mode-button" type="button" data-mode="strict">
+          <strong>Rígida</strong>
+          <small>Bloqueia envio suspeito e impede revelar terceiros.</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Controles principais">
+      <div class="switch">
+        <div>
+          <span>Proteção ativa</span>
+          <small>Censura itens detectados na interface.</small>
+        </div>
+        <input id="enabled" type="checkbox">
+      </div>
+      <div class="switch">
+        <div>
+          <span>Mostrar selo</span>
+          <small>Exibe o resumo fixo na página.</small>
+        </div>
+        <input id="showBadge" type="checkbox">
+      </div>
+    </section>
+
+    <section class="card parental-card" aria-label="Modo parental">
+      <div class="parental-head">
+        <div>
+          <strong>Modo parental</strong>
+          <small>Bloqueia alterações na extensão até a senha ser informada.</small>
+        </div>
+        <span class="parental-status" id="parentalState">Inativo</span>
+      </div>
+
+      <div class="parental-form" id="parentalSetup">
+        <input class="text-input" id="parentalPassword" type="password" autocomplete="new-password" placeholder="Criar senha">
+        <input class="text-input" id="parentalConfirm" type="password" autocomplete="new-password" placeholder="Confirmar senha">
+        <button class="primary" id="activateParental" type="button">Ativar modo parental</button>
+      </div>
+
+      <div class="parental-form" id="parentalUnlock" hidden>
+        <input class="text-input" id="parentalUnlockPassword" type="password" autocomplete="current-password" placeholder="Senha do responsável">
+        <div class="parental-actions">
+          <button class="primary" id="unlockParental" type="button">Desbloquear</button>
+          <button id="disableParental" type="button">Desativar modo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Sensibilidade">
+      <div class="field">
+        <label for="toxicitySensitivity">
+          <span>Sensibilidade à toxicidade</span>
+          <output id="toxicityOut">0</output>
+        </label>
+        <input id="toxicitySensitivity" type="range" min="50" max="100" step="1">
+      </div>
+      <div class="field">
+        <label for="lowValueSensitivity">
+          <span>Sensibilidade a baixo valor</span>
+          <output id="lowValueOut">0</output>
+        </label>
+        <input id="lowValueSensitivity" type="range" min="45" max="100" step="1">
+      </div>
+      <div class="field">
+        <label for="blurIntensity">
+          <span>Intensidade da censura</span>
+          <output id="blurOut">0</output>
+        </label>
+        <input id="blurIntensity" type="range" min="3" max="12" step="1">
+      </div>
+    </section>
+
+    <section class="card" aria-label="Métricas">
+      <div class="stats">
+        <div class="metric">
+          <strong id="scanned">0</strong>
+          <span>Itens analisados</span>
+        </div>
+        <div class="metric">
+          <strong id="censored">0</strong>
+          <span>Intervenções</span>
+        </div>
+        <div class="metric">
+          <strong id="blocked">0</strong>
+          <span>Bloqueios</span>
+        </div>
+        <div class="metric">
+          <strong id="lowValue">0</strong>
+          <span>Baixo valor</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="primary" id="rescan" type="button">Reanalisar</button>
+      <button id="reset" type="button">Restaurar</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="mqtrs-engine.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
